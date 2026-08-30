@@ -1,18 +1,16 @@
 #include "applyfrienditem.h"
 #include "ui_applyfrienditem.h"
-#include "usermgr.h"
+#include "sessionmgr.h"
 
-ApplyFriendItem::ApplyFriendItem(QWidget *parent) :
-    ListItemBase(parent), _added(false),
-    ui(new Ui::ApplyFriendItem)
+ApplyFriendItem::ApplyFriendItem(QWidget *parent) : ListItemBase(parent), _added(false),
+                                                    ui(new Ui::ApplyFriendItem)
 {
     ui->setupUi(this);
     SetItemType(ListItemType::APPLY_FRIEND_ITEM);
-    ui->add_btn->SetState("normal","hover", "press");
+    ui->add_btn->SetState("normal", "hover", "press");
     ui->add_btn->hide();
-    connect(ui->add_btn, &ClickedBtn::clicked,  [this](){
-        emit this->sig_auth_friend(_apply_info);
-    });
+    connect(ui->add_btn, &ClickedBtn::clicked, [this]()
+            { emit this->sig_auth_friend(_apply_info); });
 }
 
 ApplyFriendItem::~ApplyFriendItem()
@@ -25,7 +23,7 @@ void ApplyFriendItem::SetInfo(std::shared_ptr<ApplyInfo> apply_info)
     _apply_info = apply_info;
     // 加载图片
     // QPixmap pixmap(_apply_info->_icon);
-    QPixmap pixmap = UserMgr::GetInstance()->GetAvatar(QString::number(apply_info->_uid), apply_info->_icon);
+    QPixmap pixmap = SessionMgr::GetInstance()->GetAvatar(QString::number(apply_info->_uid), apply_info->_icon);
 
     // 设置图片自动缩放
     ui->icon_lb->setPixmap(pixmap.scaled(ui->icon_lb->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
@@ -37,20 +35,21 @@ void ApplyFriendItem::SetInfo(std::shared_ptr<ApplyInfo> apply_info)
 
 void ApplyFriendItem::ShowAddBtn(bool bshow)
 {
-    if (bshow) {
+    if (bshow)
+    {
         ui->add_btn->show();
         ui->already_add_lb->hide();
         _added = false;
     }
-    else {
+    else
+    {
         ui->add_btn->hide();
         ui->already_add_lb->show();
         _added = true;
     }
 }
 
-int ApplyFriendItem::GetUid() {
+int ApplyFriendItem::GetUid()
+{
     return _apply_info->_uid;
 }
-
-

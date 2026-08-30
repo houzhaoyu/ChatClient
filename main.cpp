@@ -7,17 +7,17 @@
 
 #include "tcpmgr.h"
 #include "filetcpmgr.h"
-#include "usermgr.h"
+#include "sessionmgr.h"
 
 int main(int argc, char *argv[])
 {
     std::shared_ptr<UserInfo> user_info = std::make_shared<UserInfo>(0, "raraBura", "a", "", 0, "ni hao", "myself");
     // UserInfo user_info(0, "raraBura", "a", "", 0, "ni hao", "myself");
-    UserMgr::GetInstance()->SetUserInfo(user_info);
+    SessionMgr::GetInstance()->SetUserInfo(user_info);
 
     QApplication a(argc, argv);
     QFile qss(":/style/stylesheet.qss");
-    if(qss.open(QFile::ReadOnly))
+    if (qss.open(QFile::ReadOnly))
     {
         qDebug("/style/stylesheet.qss Open Success");
         a.setStyleSheet(qss.readAll());
@@ -29,9 +29,9 @@ int main(int argc, char *argv[])
     }
 
     QString fileName = "config.ini";
-    //获取执行目录
+    // 获取执行目录
     QString app_path = QCoreApplication::applicationDirPath();
-    //QDir::seperator()生成分隔符，windows下是反斜杠，linux下是正斜杠
+    // QDir::seperator()生成分隔符，windows下是反斜杠，linux下是正斜杠
     QString config_path = QDir::toNativeSeparators(app_path + QDir::separator() + fileName);
     QSettings settings(config_path, QSettings::IniFormat);
     QString gate_host = settings.value("GateServer/host").toString();
@@ -40,17 +40,19 @@ int main(int argc, char *argv[])
 
     QTranslator translator;
     const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
+    for (const QString &locale : uiLanguages)
+    {
         const QString baseName = "FS_ChatApp_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
+        if (translator.load(":/i18n/" + baseName))
+        {
             a.installTranslator(&translator);
             break;
         }
     }
 
-    //启动tcp线程
+    // 启动tcp线程
     TcpThread tcpthread;
-    //启动资源网络线程
+    // 启动资源网络线程
     FileTcpThread file_tcp_thread;
     MainWindow w;
     w.show();

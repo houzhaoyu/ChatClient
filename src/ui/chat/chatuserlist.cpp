@@ -1,13 +1,13 @@
 #include "chatuserlist.h"
-#include<QScrollBar>
-#include "usermgr.h"
+#include <QScrollBar>
+#include "friendmgr.h"
 #include <QTimer>
 #include <QCoreApplication>
 
-ChatUserList::ChatUserList(QWidget *parent):QListWidget(parent), _load_pending(false)
+ChatUserList::ChatUserList(QWidget *parent) : QListWidget(parent), _load_pending(false)
 {
     Q_UNUSED(parent);
-    //关闭横向和纵向滚动条
+    // 关闭横向和纵向滚动条
     this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     // 安装事件过滤器
@@ -17,21 +17,26 @@ ChatUserList::ChatUserList(QWidget *parent):QListWidget(parent), _load_pending(f
 bool ChatUserList::eventFilter(QObject *watched, QEvent *event)
 {
     // 检查事件是否是鼠标悬浮进入或离开
-    if (watched == this->viewport()) {
-        if (event->type() == QEvent::Enter) {
+    if (watched == this->viewport())
+    {
+        if (event->type() == QEvent::Enter)
+        {
             // 鼠标悬浮，显示滚动条
             this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        } else if (event->type() == QEvent::Leave) {
+        }
+        else if (event->type() == QEvent::Leave)
+        {
             // 鼠标离开，隐藏滚动条
             this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         }
     }
 
     // 检查事件是否是鼠标滚轮事件
-    if (watched == this->viewport() && event->type() == QEvent::Wheel) {
-        QWheelEvent *wheelEvent = static_cast<QWheelEvent*>(event);
-        int numDegrees = wheelEvent->angleDelta().y() / 8;//上下滚动看y值
-        int numSteps = numDegrees / 15; // 计算滚动步数
+    if (watched == this->viewport() && event->type() == QEvent::Wheel)
+    {
+        QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
+        int numDegrees = wheelEvent->angleDelta().y() / 8; // 上下滚动看y值
+        int numSteps = numDegrees / 15;                    // 计算滚动步数
 
         // 设置滚动幅度
         this->verticalScrollBar()->setValue(this->verticalScrollBar()->value() - numSteps);
@@ -42,24 +47,28 @@ bool ChatUserList::eventFilter(QObject *watched, QEvent *event)
         int currentValue = scrollBar->value();
         int pageSize = 10; // 每页加载的联系人数量
 
-        if (maxScrollValue - currentValue <= 0) {
-            auto b_loaded = UserMgr::GetInstance()->IsLoadChatFin();
-            if(b_loaded){
+        if (maxScrollValue - currentValue <= 0)
+        {
+            auto b_loaded = FriendMgr::GetInstance()->IsLoadChatFin();
+            if (b_loaded)
+            {
                 return true;
             }
 
-            if(_load_pending){
+            if (_load_pending)
+            {
                 return true;
             }
             // 滚动到底部，加载新的联系人
-            qDebug()<<"load more chat user";
+            qDebug() << "load more chat user";
             _load_pending = true;
 
-            QTimer::singleShot(100, [this](){
-                _load_pending = false;
-                // QCoreApplication::quit(); // 完成后退出应用程序
-            });
-            //发送信号通知聊天界面加载更多聊天内容
+            QTimer::singleShot(100, [this]()
+                               {
+                                   _load_pending = false;
+                                   // QCoreApplication::quit(); // 完成后退出应用程序
+                               });
+            // 发送信号通知聊天界面加载更多聊天内容
             emit sig_loading_chat_user();
             _load_pending = false;
         }
@@ -67,6 +76,6 @@ bool ChatUserList::eventFilter(QObject *watched, QEvent *event)
         return true; // 停止事件传递
     }
 
-    //其他事件正常执行
+    // 其他事件正常执行
     return QListWidget::eventFilter(watched, event);
 }

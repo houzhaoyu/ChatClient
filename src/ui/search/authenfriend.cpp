@@ -3,12 +3,11 @@
 #include "clickedlabel.h"
 #include "friendlabel.h"
 #include <QScrollBar>
-#include "usermgr.h"
+#include "sessionmgr.h"
 #include "tcpmgr.h"
 
-AuthenFriend::AuthenFriend(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::AuthenFriend),_label_point(2,6)
+AuthenFriend::AuthenFriend(QWidget *parent) : QDialog(parent),
+                                              ui(new Ui::AuthenFriend), _label_point(2, 6)
 {
     ui->setupUi(this);
     // 隐藏对话框标题栏
@@ -26,13 +25,13 @@ AuthenFriend::AuthenFriend(QWidget *parent) :
 
     _tip_cur_point = QPoint(5, 5);
 
-    _tip_data = { "同学","家人","菜鸟教程","C++ Primer","Rust 程序设计",
-                 "父与子学Python","nodejs开发指南","go 语言开发指南",
-                 "游戏伙伴","金融投资","微信读书","拼多多拼友" };
+    _tip_data = {"同学", "家人", "菜鸟教程", "C++ Primer", "Rust 程序设计",
+                 "父与子学Python", "nodejs开发指南", "go 语言开发指南",
+                 "游戏伙伴", "金融投资", "微信读书", "拼多多拼友"};
 
     connect(ui->more_lb, &ClickedOnceLabel::clicked, this, &AuthenFriend::ShowMoreLabel);
     InitTipLbs();
-    //链接输入标签回车事件
+    // 链接输入标签回车事件
     connect(ui->lb_ed, &CustomizeEdit::returnPressed, this, &AuthenFriend::SlotLabelEnter);
     connect(ui->lb_ed, &CustomizeEdit::textChanged, this, &AuthenFriend::SlotLabelTextChange);
     connect(ui->lb_ed, &CustomizeEdit::editingFinished, this, &AuthenFriend::SlotLabelEditFinished);
@@ -41,25 +40,26 @@ AuthenFriend::AuthenFriend(QWidget *parent) :
     // ui->scrollArea->horizontalScrollBar()->setHidden(true);
     // ui->scrollArea->verticalScrollBar()->setHidden(true);
     // ui->scrollArea->installEventFilter(this);
-    ui->sure_btn->SetState("normal","hover","press");
-    ui->cancel_btn->SetState("normal","hover","press");
-    //连接确认和取消按钮的槽函数
+    ui->sure_btn->SetState("normal", "hover", "press");
+    ui->cancel_btn->SetState("normal", "hover", "press");
+    // 连接确认和取消按钮的槽函数
     connect(ui->cancel_btn, &QPushButton::clicked, this, &AuthenFriend::SlotApplyCancel);
     connect(ui->sure_btn, &QPushButton::clicked, this, &AuthenFriend::SlotApplySure);
 }
 
 AuthenFriend::~AuthenFriend()
 {
-    qDebug()<< "AuthenFriend destruct";
+    qDebug() << "AuthenFriend destruct";
     delete ui;
 }
 
 void AuthenFriend::InitTipLbs()
 {
     int lines = 1;
-    for(int i = 0; i < _tip_data.size(); i++){
+    for (int i = 0; i < _tip_data.size(); i++)
+    {
 
-        auto* lb = new ClickedLabel(ui->lb_list);
+        auto *lb = new ClickedLabel(ui->lb_list);
         lb->SetState("normal", "hover", "pressed", "selected_normal",
                      "selected_hover", "selected_pressed");
         lb->setObjectName("tipslb");
@@ -71,28 +71,28 @@ void AuthenFriend::InitTipLbs()
         int textWidth = fontMetrics.averageCharWidth();
         int textHeight = fontMetrics.height(); // 获取文本的高度
 
-        if (_tip_cur_point.x() + textWidth + tip_offset > ui->lb_list->width()) {
+        if (_tip_cur_point.x() + textWidth + tip_offset > ui->lb_list->width())
+        {
             lines++;
-            if (lines > 2) {
+            if (lines > 2)
+            {
                 delete lb;
                 return;
             }
 
             _tip_cur_point.setX(tip_offset);
             _tip_cur_point.setY(_tip_cur_point.y() + textHeight + 15);
-
         }
 
         auto next_point = _tip_cur_point;
 
-        AddTipLbs(lb, _tip_cur_point,next_point, textWidth, textHeight);
+        AddTipLbs(lb, _tip_cur_point, next_point, textWidth, textHeight);
 
         _tip_cur_point = next_point;
     }
-
 }
 
-void AuthenFriend::AddTipLbs(ClickedLabel* lb, QPoint cur_point, QPoint& next_point, int text_width, int text_height)
+void AuthenFriend::AddTipLbs(ClickedLabel *lb, QPoint cur_point, QPoint &next_point, int text_width, int text_height)
 {
     lb->move(cur_point);
     lb->show();
@@ -123,7 +123,7 @@ void AuthenFriend::SetApplyInfo(std::shared_ptr<ApplyInfo> apply_info)
 
 void AuthenFriend::ShowMoreLabel()
 {
-    qDebug()<< "receive more label clicked";
+    qDebug() << "receive more label clicked";
     ui->more_lb_wid->hide();
 
     ui->lb_list->setFixedWidth(325);
@@ -131,17 +131,19 @@ void AuthenFriend::ShowMoreLabel()
     auto next_point = _tip_cur_point;
     int textWidth;
     int textHeight;
-    //重拍现有的label
-    for(auto & added_key : _add_label_keys){
+    // 重拍现有的label
+    for (auto &added_key : _add_label_keys)
+    {
         auto added_lb = _add_labels[added_key];
 
         QFontMetrics fontMetrics(added_lb->font()); // 获取QLabel控件的字体信息
         textWidth = fontMetrics.averageCharWidth(); // 获取文本的宽度
-        textHeight = fontMetrics.height(); // 获取文本的高度
+        textHeight = fontMetrics.height();          // 获取文本的高度
 
-        if(_tip_cur_point.x() +textWidth + tip_offset > ui->lb_list->width()){
+        if (_tip_cur_point.x() + textWidth + tip_offset > ui->lb_list->width())
+        {
             _tip_cur_point.setX(tip_offset);
-            _tip_cur_point.setY(_tip_cur_point.y()+textHeight+15);
+            _tip_cur_point.setY(_tip_cur_point.y() + textHeight + 15);
         }
         added_lb->move(_tip_cur_point);
 
@@ -149,17 +151,18 @@ void AuthenFriend::ShowMoreLabel()
         next_point.setY(_tip_cur_point.y());
 
         _tip_cur_point = next_point;
-
     }
 
-    //添加未添加的
-    for(int i = 0; i < _tip_data.size(); i++){
+    // 添加未添加的
+    for (int i = 0; i < _tip_data.size(); i++)
+    {
         auto iter = _add_labels.find(_tip_data[i]);
-        if(iter != _add_labels.end()){
+        if (iter != _add_labels.end())
+        {
             continue;
         }
 
-        auto* lb = new ClickedLabel(ui->lb_list);
+        auto *lb = new ClickedLabel(ui->lb_list);
         lb->SetState("normal", "hover", "pressed", "selected_normal",
                      "selected_hover", "selected_pressed");
         lb->setObjectName("tipslb");
@@ -171,11 +174,11 @@ void AuthenFriend::ShowMoreLabel()
         // int textWidth = fontMetrics.width(lb->text()); // 获取文本的宽度
         int textHeight = fontMetrics.height(); // 获取文本的高度
 
-        if (_tip_cur_point.x() + textWidth + tip_offset > ui->lb_list->width()) {
+        if (_tip_cur_point.x() + textWidth + tip_offset > ui->lb_list->width())
+        {
 
             _tip_cur_point.setX(tip_offset);
             _tip_cur_point.setY(_tip_cur_point.y() + textHeight + 15);
-
         }
 
         next_point = _tip_cur_point;
@@ -183,50 +186,56 @@ void AuthenFriend::ShowMoreLabel()
         AddTipLbs(lb, _tip_cur_point, next_point, textWidth, textHeight);
 
         _tip_cur_point = next_point;
-
     }
 
     int diff_height = next_point.y() + textHeight + tip_offset - ui->lb_list->height();
     ui->lb_list->setFixedHeight(next_point.y() + textHeight + tip_offset);
 
-    //qDebug()<<"after resize ui->lb_list size is " <<  ui->lb_list->size();
-    ui->scrollcontent->setFixedHeight(ui->scrollcontent->height()+diff_height);
+    // qDebug()<<"after resize ui->lb_list size is " <<  ui->lb_list->size();
+    ui->scrollcontent->setFixedHeight(ui->scrollcontent->height() + diff_height);
 }
 
 void AuthenFriend::resetLabels()
 {
     auto max_width = ui->gridWidget->width();
     auto label_height = 0;
-    for(auto iter = _friend_labels.begin(); iter != _friend_labels.end(); iter++){
-        //todo... 添加宽度统计
-        if( _label_point.x() + iter.value()->width() > max_width) {
-            _label_point.setY(_label_point.y()+iter.value()->height()+6);
+    for (auto iter = _friend_labels.begin(); iter != _friend_labels.end(); iter++)
+    {
+        // todo... 添加宽度统计
+        if (_label_point.x() + iter.value()->width() > max_width)
+        {
+            _label_point.setY(_label_point.y() + iter.value()->height() + 6);
             _label_point.setX(2);
         }
 
         iter.value()->move(_label_point);
         iter.value()->show();
 
-        _label_point.setX(_label_point.x()+iter.value()->width()+2);
+        _label_point.setX(_label_point.x() + iter.value()->width() + 2);
         _label_point.setY(_label_point.y());
         label_height = iter.value()->height();
     }
 
-    if(_friend_labels.isEmpty()){
+    if (_friend_labels.isEmpty())
+    {
         ui->lb_ed->move(_label_point);
         return;
     }
 
-    if(_label_point.x() + MIN_APPLY_LABEL_ED_LEN > ui->gridWidget->width()){
-        ui->lb_ed->move(2,_label_point.y()+label_height+6);
-    }else{
+    if (_label_point.x() + MIN_APPLY_LABEL_ED_LEN > ui->gridWidget->width())
+    {
+        ui->lb_ed->move(2, _label_point.y() + label_height + 6);
+    }
+    else
+    {
         ui->lb_ed->move(_label_point);
     }
 }
 
 void AuthenFriend::addLabel(QString name)
 {
-    if (_friend_labels.find(name) != _friend_labels.end()) {
+    if (_friend_labels.find(name) != _friend_labels.end())
+    {
         return;
     }
 
@@ -235,15 +244,15 @@ void AuthenFriend::addLabel(QString name)
     tmplabel->setObjectName("FriendLabel");
 
     auto max_width = ui->gridWidget->width();
-    //todo... 添加宽度统计
-    if (_label_point.x() + tmplabel->width() > max_width) {
+    // todo... 添加宽度统计
+    if (_label_point.x() + tmplabel->width() > max_width)
+    {
         _label_point.setY(_label_point.y() + tmplabel->height() + 6);
         _label_point.setX(2);
     }
-    else {
-
+    else
+    {
     }
-
 
     tmplabel->move(_label_point);
     tmplabel->show();
@@ -254,23 +263,27 @@ void AuthenFriend::addLabel(QString name)
 
     _label_point.setX(_label_point.x() + tmplabel->width() + 2);
 
-    if (_label_point.x() + MIN_APPLY_LABEL_ED_LEN > ui->gridWidget->width()) {
+    if (_label_point.x() + MIN_APPLY_LABEL_ED_LEN > ui->gridWidget->width())
+    {
         ui->lb_ed->move(2, _label_point.y() + tmplabel->height() + 2);
     }
-    else {
+    else
+    {
         ui->lb_ed->move(_label_point);
     }
 
     ui->lb_ed->clear();
 
-    if (ui->gridWidget->height() < _label_point.y() + tmplabel->height() + 2) {
+    if (ui->gridWidget->height() < _label_point.y() + tmplabel->height() + 2)
+    {
         ui->gridWidget->setFixedHeight(_label_point.y() + tmplabel->height() * 2 + 2);
     }
 }
 
 void AuthenFriend::SlotLabelEnter()
 {
-    if(ui->lb_ed->text().isEmpty()){
+    if (ui->lb_ed->text().isEmpty())
+    {
         return;
     }
 
@@ -288,23 +301,26 @@ void AuthenFriend::SlotRemoveFriendLabel(QString name)
 
     auto find_iter = _friend_labels.find(name);
 
-    if(find_iter == _friend_labels.end()){
+    if (find_iter == _friend_labels.end())
+    {
         return;
     }
 
     auto find_key = _friend_label_keys.end();
-    for(auto iter = _friend_label_keys.begin(); iter != _friend_label_keys.end();
-         iter++){
-        if(*iter == name){
+    for (auto iter = _friend_label_keys.begin(); iter != _friend_label_keys.end();
+         iter++)
+    {
+        if (*iter == name)
+        {
             find_key = iter;
             break;
         }
     }
 
-    if(find_key != _friend_label_keys.end()){
+    if (find_key != _friend_label_keys.end())
+    {
         _friend_label_keys.erase(find_key);
     }
-
 
     delete find_iter.value();
 
@@ -313,45 +329,50 @@ void AuthenFriend::SlotRemoveFriendLabel(QString name)
     resetLabels();
 
     auto find_add = _add_labels.find(name);
-    if(find_add == _add_labels.end()){
+    if (find_add == _add_labels.end())
+    {
         return;
     }
 
     find_add.value()->ResetNormalState();
 }
 
-//点击标已有签添加或删除新联系人的标签
+// 点击标已有签添加或删除新联系人的标签
 void AuthenFriend::SlotChangeFriendLabelByTip(QString lbtext, ClickLbState state)
 {
     auto find_iter = _add_labels.find(lbtext);
-    if(find_iter == _add_labels.end()){
+    if (find_iter == _add_labels.end())
+    {
         return;
     }
 
-    if(state == ClickLbState::Selected){
-        //编写添加逻辑
+    if (state == ClickLbState::Selected)
+    {
+        // 编写添加逻辑
         addLabel(lbtext);
         return;
     }
 
-    if(state == ClickLbState::Normal){
-        //编写删除逻辑
+    if (state == ClickLbState::Normal)
+    {
+        // 编写删除逻辑
         SlotRemoveFriendLabel(lbtext);
         return;
     }
-
 }
 
-void AuthenFriend::SlotLabelTextChange(const QString& text)
+void AuthenFriend::SlotLabelTextChange(const QString &text)
 {
-    if (text.isEmpty()) {
+    if (text.isEmpty())
+    {
         ui->tip_lb->setText("");
         ui->input_tip_wid->hide();
         return;
     }
 
     auto iter = std::find(_tip_data.begin(), _tip_data.end(), text);
-    if (iter == _tip_data.end()) {
+    if (iter == _tip_data.end())
+    {
         auto new_text = add_prefix + text;
         ui->tip_lb->setText(new_text);
         ui->input_tip_wid->show();
@@ -369,16 +390,18 @@ void AuthenFriend::SlotLabelEditFinished()
 void AuthenFriend::SlotAddFirendLabelByClickTip(QString text)
 {
     int index = text.indexOf(add_prefix);
-    if (index != -1) {
+    if (index != -1)
+    {
         text = text.mid(index + add_prefix.length());
     }
     addLabel(text);
-    //标签展示栏也增加一个标签, 并设置绿色选中
-    if (index != -1) {
+    // 标签展示栏也增加一个标签, 并设置绿色选中
+    if (index != -1)
+    {
         _tip_data.push_back(text);
     }
 
-    auto* lb = new ClickedLabel(ui->lb_list);
+    auto *lb = new ClickedLabel(ui->lb_list);
     lb->SetState("normal", "hover", "pressed", "selected_normal",
                  "selected_hover", "selected_pressed");
     lb->setObjectName("tipslb");
@@ -393,16 +416,16 @@ void AuthenFriend::SlotAddFirendLabelByClickTip(QString text)
     int textHeight = fontMetrics.height(); // 获取文本的高度
     qDebug() << "textWidth is " << textWidth;
 
-    if (_tip_cur_point.x() + textWidth+ tip_offset+3 > ui->lb_list->width()) {
+    if (_tip_cur_point.x() + textWidth + tip_offset + 3 > ui->lb_list->width())
+    {
 
         _tip_cur_point.setX(5);
         _tip_cur_point.setY(_tip_cur_point.y() + textHeight + 15);
-
     }
 
     auto next_point = _tip_cur_point;
 
-    AddTipLbs(lb, _tip_cur_point, next_point, textWidth,textHeight);
+    AddTipLbs(lb, _tip_cur_point, next_point, textWidth, textHeight);
     _tip_cur_point = next_point;
 
     int diff_height = next_point.y() + textHeight + tip_offset - ui->lb_list->height();
@@ -410,21 +433,24 @@ void AuthenFriend::SlotAddFirendLabelByClickTip(QString text)
 
     lb->SetCurState(ClickLbState::Selected);
 
-    ui->scrollcontent->setFixedHeight(ui->scrollcontent->height()+ diff_height );
+    ui->scrollcontent->setFixedHeight(ui->scrollcontent->height() + diff_height);
 }
 
 void AuthenFriend::SlotApplySure()
 {
     qDebug() << "Slot Apply Sure ";
-    //添加发送逻辑
+    // 添加发送逻辑
     QJsonObject jsonObj;
-    auto uid = UserMgr::GetInstance()->GetUid();
+    auto uid = SessionMgr::GetInstance()->GetUid();
     jsonObj["fromuid"] = uid;
     jsonObj["touid"] = _apply_info->_uid;
     QString back_name = "";
-    if(ui->back_ed->text().isEmpty()){
+    if (ui->back_ed->text().isEmpty())
+    {
         back_name = ui->back_ed->placeholderText();
-    }else{
+    }
+    else
+    {
         back_name = ui->back_ed->text();
     }
     jsonObj["back"] = back_name;
@@ -432,7 +458,7 @@ void AuthenFriend::SlotApplySure()
     QJsonDocument doc(jsonObj);
     QByteArray jsonData = doc.toJson(QJsonDocument::Compact);
 
-    //发送tcp请求给chat server
+    // 发送tcp请求给chat server
     emit TcpMgr::GetInstance()->sig_send_data(ReqId::ID_AUTH_FRIEND_REQ, jsonData);
 
     this->hide();

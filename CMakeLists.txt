@@ -24,8 +24,14 @@ set(COMMON_SOURCES
     src/common/global.h
     src/common/userdata.cpp
     src/common/userdata.h
-    src/common/usermgr.cpp
-    src/common/usermgr.h
+    src/common/sessionmgr.cpp
+    src/common/sessionmgr.h
+    src/common/friendmgr.cpp
+    src/common/friendmgr.h
+    src/common/chatthreadmgr.cpp
+    src/common/chatthreadmgr.h
+    src/common/transfermgr.cpp
+    src/common/transfermgr.h
     src/common/singleton.h
 )
 
@@ -159,6 +165,8 @@ set(UI_WIDGET_SOURCES
     src/ui/widgets/clickedoncelabel.h
     src/ui/widgets/clickablelabel.cpp
     src/ui/widgets/clickablelabel.h
+    src/ui/widgets/avatarrefreshcontroller.cpp
+    src/ui/widgets/avatarrefreshcontroller.h
 )
 
 # 8. UI 模块 - 气泡系统 (Bubbles)

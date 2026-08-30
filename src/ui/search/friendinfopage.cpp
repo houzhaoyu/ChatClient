@@ -1,16 +1,15 @@
 #include "friendinfopage.h"
 #include "ui_friendinfopage.h"
 #include <QDebug>
-#include "usermgr.h"
+#include "sessionmgr.h"
 
-FriendInfoPage::FriendInfoPage(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::FriendInfoPage),_user_info(nullptr)
+FriendInfoPage::FriendInfoPage(QWidget *parent) : QWidget(parent),
+                                                  ui(new Ui::FriendInfoPage), _user_info(nullptr)
 {
     ui->setupUi(this);
-    ui->msg_chat->SetState("normal","hover","press");
-    ui->video_chat->SetState("normal","hover","press");
-    ui->voice_chat->SetState("normal","hover","press");
+    ui->msg_chat->SetState("normal", "hover", "press");
+    ui->video_chat->SetState("normal", "hover", "press");
+    ui->voice_chat->SetState("normal", "hover", "press");
 }
 
 FriendInfoPage::~FriendInfoPage()
@@ -22,7 +21,7 @@ void FriendInfoPage::SetInfo(std::shared_ptr<UserInfo> user_info)
 {
     _user_info = user_info;
     // 加载图片
-    QPixmap pixmap = UserMgr::GetInstance()->GetAvatar(QString::number(user_info->_uid), user_info->_icon);
+    QPixmap pixmap = SessionMgr::GetInstance()->GetAvatar(QString::number(user_info->_uid), user_info->_icon);
     // QPixmap pixmap(user_info->_icon);
 
     // 设置图片自动缩放
